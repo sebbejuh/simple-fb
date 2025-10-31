@@ -11,13 +11,14 @@ datasource db {
 }
 
 model User {
-  id    Int    @id @default(autoincrement())
-  email String @unique
-  password String
-  name  String
-  image String?
+  id              Int              @id @default(autoincrement())
+  email           String           @unique
+  password        String
+  name            String
+  image           String?
 
-  posts    Post[]
+  posts           Post[]
+  comments        Comment[]
 }
 
 model Post {
@@ -29,13 +30,27 @@ model Post {
   updatedAt       DateTime         @updatedAt
   reactionsCount  Int              @default(0)
 
-  // Foreign key to User
-  userId Int
-  user   User @relation(fields: [userId], references: [id])
+  userId          Int
+  user            User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments        Comment[]
 }
 
 enum VisibilityLevel {
   PUBLIC
   FRIENDS
   PRIVATE
+}
+
+model Comment {
+  id              Int              @id @default(autoincrement())
+  text            String
+  mediaLinks      String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  reactionsCount  Int              @default(0)
+
+  userId          Int
+  user            User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId          Int
+  post            Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
